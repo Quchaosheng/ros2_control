@@ -595,6 +595,13 @@ TEST_F(
     cm_->switch_controller(
       {reader_name, preceding_name}, {}, strict_switch, true, rclcpp::Duration(0, 0)));
 
+  // BEST_EFFORT reports success even when the reader cannot be stopped.
+  ASSERT_EQ(
+    controller_interface::return_type::OK,
+    cm_->switch_controller({}, {reader_name}, BEST_EFFORT, true, rclcpp::Duration(0, 0)));
+  ASSERT_EQ(reader->get_lifecycle_id(), LFC_STATE::PRIMARY_STATE_ACTIVE);
+
+  // The hardware service must reject the transition while that same stop is blocked.
   EXPECT_FALSE(set_hardware_component_state(TEST_ACTUATOR_HARDWARE_NAME, 0, UNCONFIGURED));
   EXPECT_EQ(reader->get_lifecycle_id(), LFC_STATE::PRIMARY_STATE_ACTIVE);
   EXPECT_EQ(preceding->get_lifecycle_id(), LFC_STATE::PRIMARY_STATE_ACTIVE);
